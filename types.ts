@@ -14,6 +14,5 @@ export interface Meetup {
   date: string;
   location: string;
   reason: MeetupReason;
-  witness: Friend;
   guest?: string;
 }

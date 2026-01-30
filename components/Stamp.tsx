@@ -11,7 +11,7 @@ interface StampProps {
 }
 
 const Stamp: React.FC<StampProps> = ({ meetup, index, currentUser, onEdit, onDelete }) => {
-  const { reason, date, location, creator, witness, guest } = meetup;
+  const { reason, date, location, creator, guest } = meetup;
 
   const getStampStyle = () => {
     switch (reason) {
@@ -95,7 +95,6 @@ const Stamp: React.FC<StampProps> = ({ meetup, index, currentUser, onEdit, onDel
 
       <div className="text-xs w-full border-t-2 border-dashed pt-2 ${style.borderColor} opacity-80">
         <p>Registrado por: <strong>{creator}</strong></p>
-        <p>Testigo: <strong>{witness}</strong></p>
         {guest && <p>+ Invitado: <strong>{guest}</strong></p>}
       </div>
     </div>

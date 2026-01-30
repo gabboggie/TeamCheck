@@ -27,9 +27,11 @@ const PassportScreen: React.FC<PassportScreenProps> = ({
 }) => {
   const [showForm, setShowForm] = useState(false);
   const [editingMeetup, setEditingMeetup] = useState<Meetup | null>(null);
+  const [filterMode, setFilterMode] = useState<'all' | 'mine'>('all');
 
   const handleEdit = (meetup: Meetup) => {
     setEditingMeetup(meetup);
+    setShowForm(false);
   };
 
   const handleSaveEdit = (updatedData: Omit<Meetup, 'id' | 'creator'>) => {
@@ -43,6 +45,10 @@ const PassportScreen: React.FC<PassportScreenProps> = ({
     onAddMeetup(newData);
     setShowForm(false);
   }
+
+  const filteredMeetups = filterMode === 'mine'
+    ? meetups.filter(meetup => meetup.creator === currentUser)
+    : meetups;
 
   return (
     <div className="p-4 sm:p-8">
@@ -63,13 +69,16 @@ const PassportScreen: React.FC<PassportScreenProps> = ({
         <div className="flex justify-between items-center">
             <h2 className="text-2xl font-bold text-gray-700">Registrar un Nuevo Check-in</h2>
             <button
-            onClick={() => setShowForm(!showForm)}
+            onClick={() => {
+              setShowForm(!showForm);
+              setEditingMeetup(null);
+            }}
             className="bg-yellow-400 text-yellow-900 font-bold py-2 px-4 rounded-full shadow-md hover:bg-yellow-500 transition-all transform hover:rotate-6"
             >
             {showForm ? 'Cerrar' : 'Añadir Check-in +'}
             </button>
         </div>
-        {showForm && (
+        {showForm && !editingMeetup && (
             <div className="mt-6">
                  <AddMeetupForm 
                     currentUser={currentUser} 
@@ -97,14 +106,38 @@ const PassportScreen: React.FC<PassportScreenProps> = ({
       )}
 
       <main>
-        <h2 className="text-4xl font-extrabold text-center mb-8 text-gray-600">Galería de Check-ins</h2>
+        <h2 className="text-4xl font-extrabold text-center mb-4 text-gray-600">Galería de Check-ins</h2>
+        
+        <div className="flex justify-center mb-8 gap-2">
+          <button
+            onClick={() => setFilterMode('all')}
+            className={`px-6 py-2 rounded-full text-sm font-semibold transition-all ${
+              filterMode === 'all'
+                ? 'bg-emerald-500 text-white shadow'
+                : 'bg-white text-gray-600 hover:bg-gray-100'
+            }`}
+          >
+            Todos
+          </button>
+          <button
+            onClick={() => setFilterMode('mine')}
+            className={`px-6 py-2 rounded-full text-sm font-semibold transition-all ${
+              filterMode === 'mine'
+                ? 'bg-emerald-500 text-white shadow'
+                : 'bg-white text-gray-600 hover:bg-gray-100'
+            }`}
+          >
+            Mis Check-ins
+          </button>
+        </div>
+
         {isLoading ? (
             <div className="text-center py-16">
                 <p className="text-2xl text-gray-500 animate-pulse">Cargando check-ins...</p>
             </div>
-        ) : meetups.length > 0 ? (
+        ) : filteredMeetups.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-8">
-            {meetups.map((meetup, index) => (
+            {filteredMeetups.map((meetup, index) => (
               <Stamp 
                 key={meetup.id} 
                 meetup={meetup} 
@@ -117,8 +150,17 @@ const PassportScreen: React.FC<PassportScreenProps> = ({
           </div>
         ) : (
           <div className="text-center py-16 px-8 bg-white/50 rounded-lg shadow-inner">
-            <p className="text-2xl text-gray-500">¡No hay check-ins registrados!</p>
-            <p className="mt-2 text-gray-400">Usa el botón "Añadir Check-in" para registrar su primer encuentro.</p>
+             {filterMode === 'mine' ? (
+              <>
+                <p className="text-2xl text-gray-500">¡Aún no has registrado ningún check-in!</p>
+                <p className="mt-2 text-gray-400">Usa el botón "Añadir Check-in" para crear tu primer sello.</p>
+              </>
+            ) : (
+              <>
+                <p className="text-2xl text-gray-500">¡No hay check-ins registrados!</p>
+                <p className="mt-2 text-gray-400">Usa el botón "Añadir Check-in" para registrar su primer encuentro.</p>
+              </>
+            )}
           </div>
         )}
       </main>

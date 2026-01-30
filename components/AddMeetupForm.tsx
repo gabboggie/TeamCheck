@@ -19,21 +19,17 @@ const AddMeetupForm: React.FC<AddMeetupFormProps> = ({ currentUser, friends, onS
   const [hasGuest, setHasGuest] = useState(!!initialData?.guest);
   const [guestName, setGuestName] = useState(initialData?.guest || '');
   
-  const availableWitnesses = friends.filter(f => f !== currentUser);
-  const [witness, setWitness] = useState<Friend>(initialData?.witness || availableWitnesses[0]);
-
   useEffect(() => {
     if (initialData) {
       setDate(initialData.date);
       setLocation(initialData.location);
       setReason(initialData.reason);
-      setWitness(initialData.witness);
       setHasGuest(!!initialData.guest);
       setGuestName(initialData.guest || '');
     }
   }, [initialData]);
 
-  const canSubmit = date && location && reason && witness && (!hasGuest || guestName);
+  const canSubmit = date && location && reason && (!hasGuest || guestName);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -43,7 +39,6 @@ const AddMeetupForm: React.FC<AddMeetupFormProps> = ({ currentUser, friends, onS
       date,
       location,
       reason,
-      witness,
     };
 
     if (hasGuest && guestName) {
@@ -79,7 +74,7 @@ const AddMeetupForm: React.FC<AddMeetupFormProps> = ({ currentUser, friends, onS
             required
           />
         </div>
-        <div>
+        <div className="md:col-span-2">
           <label htmlFor="reason" className="block text-sm font-medium text-gray-700">Motivo</label>
           <select
             id="reason"
@@ -89,19 +84,6 @@ const AddMeetupForm: React.FC<AddMeetupFormProps> = ({ currentUser, friends, onS
           >
             {Object.values(MeetupReason).map(reasonValue => (
               <option key={reasonValue} value={reasonValue}>{reasonValue}</option>
-            ))}
-          </select>
-        </div>
-        <div>
-          <label htmlFor="witness" className="block text-sm font-medium text-gray-700">Testigo (¡Valida el sello!)</label>
-          <select
-            id="witness"
-            value={witness}
-            onChange={(e) => setWitness(e.target.value as Friend)}
-            className="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
-          >
-            {availableWitnesses.map(friend => (
-              <option key={friend} value={friend}>{friend}</option>
             ))}
           </select>
         </div>
